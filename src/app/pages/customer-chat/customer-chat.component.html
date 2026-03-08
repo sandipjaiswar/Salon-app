@@ -1,0 +1,42 @@
+<div class="shell">
+  <header class="topbar">
+    <div class="title">Salon Chat</div>
+    <div class="status" [class.human]="conversation()?.status === 'human'" [class.escalated]="conversation()?.status === 'needs_human'">{{ statusLabel() }}</div>
+    <a class="managerLink" routerLink="/manager">Manager</a>
+  </header>
+
+  <main class="messages" #messagesEl *ngIf="conversation() as c; else loading">
+    <div class="banner" *ngIf="c.status === 'needs_human'">
+      A manager will reply shortly. You can continue typing here.
+    </div>
+
+    <div *ngFor="let m of c.messages; trackBy: trackByMsgId" class="row" [class.right]="m.role === 'customer'">
+      <div class="bubble" [class.customer]="m.role === 'customer'" [class.bot]="m.role === 'bot'" [class.manager]="m.role === 'manager'">
+        <div class="meta">
+          <span class="sender">{{ senderLabel(m.role) }}</span>
+          <span class="time">{{ formatTime(m.timestamp) }}</span>
+        </div>
+        <div class="text">{{ m.text }}</div>
+      </div>
+    </div>
+  </main>
+
+  <ng-template #loading>
+    <main class="messages loading">
+      <p>Loading chat…</p>
+      <button type="button" class="startBtn" (click)="createNewConversation()">Start chat now</button>
+    </main>
+  </ng-template>
+
+  <footer class="composer" *ngIf="conversation()">
+    <input
+      type="text"
+      [ngModel]="draft()"
+      (ngModelChange)="draft.set($event)"
+      (keydown.enter)="$event.preventDefault(); send()"
+      placeholder="Type your message…"
+      autocomplete="off"
+    />
+    <button type="button" (click)="send()" [disabled]="!draft().trim()">Send</button>
+  </footer>
+</div>

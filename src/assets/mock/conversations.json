@@ -1,0 +1,16 @@
+[
+  {
+    "id": "c1",
+    "status": "bot",
+    "createdAt": 1709900000000,
+    "updatedAt": 1709900000000,
+    "messages": [
+      {
+        "id": "m1",
+        "role": "bot",
+        "text": "Hi! Welcome to our salon. How can I help you today?",
+        "timestamp": 1709900000000
+      }
+    ]
+  }
+]

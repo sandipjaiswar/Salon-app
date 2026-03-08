@@ -1,0 +1,76 @@
+<div class="shell">
+  <header class="topbar">
+    <div class="topbarLeft">
+      <div class="title">Salon Manager</div>
+      <div class="subtitle">View escalated conversations, message history, and reply to customers (handoff)</div>
+    </div>
+    <a class="back" routerLink="/chat">Back to chat</a>
+    <button class="refresh" (click)="refresh()">Refresh</button>
+  </header>
+
+  <div class="body">
+    <aside class="inbox">
+      <div class="inboxTitle">Manager Inbox</div>
+      <ul class="inboxFeatures">
+        <li>See conversations that require human assistance</li>
+        <li>View the message history</li>
+        <li>Reply to the customer</li>
+      </ul>
+      <div class="filterRow">
+        <label class="filterLabel">Show:</label>
+        <select [ngModel]="inboxFilter()" (ngModelChange)="setFilter($event)">
+          <option value="all">All conversations</option>
+          <option value="needs_human">Needs help (escalated)</option>
+        </select>
+      </div>
+      <button class="item" *ngFor="let c of filteredConversations()" (click)="open(c)" [class.active]="selected()?.id === c.id">
+        <div class="id">{{ c.id }}</div>
+        <div class="preview">{{ c.messages[c.messages.length - 1]?.text }}</div>
+        <span class="badge" *ngIf="c.status === 'needs_human'">Needs help</span>
+      </button>
+      <div class="empty" *ngIf="filteredConversations().length === 0">
+        {{ inboxFilter() === 'needs_human' ? 'No escalations right now.' : 'No conversations yet.' }}
+      </div>
+    </aside>
+
+    <main class="thread" *ngIf="selected() as c; else pickOne">
+      <div class="threadHeader">
+        <div><b>Conversation:</b> {{ c.id }}</div>
+        <div class="pill" [class.needsHuman]="c.status === 'needs_human'">{{ c.status === 'needs_human' ? 'Needs human assistance' : c.status }}</div>
+      </div>
+      <div class="threadHints">
+        <div class="threadHint handoff" *ngIf="c.status === 'needs_human'">
+          <strong>Handoff workflow:</strong> Customer was escalated from the bot. Reply below to take over the conversation.
+        </div>
+        <p class="threadHint" *ngIf="c.status !== 'needs_human'">View message history below. Reply to continue the conversation.</p>
+      </div>
+
+      <div class="messages">
+        <div *ngFor="let m of c.messages" class="row" [class.customer]="m.role === 'customer'" [class.manager]="m.role === 'manager'" [class.bot]="m.role === 'bot'">
+          <div class="bubble" [class.manager]="m.role === 'manager'" [class.customer]="m.role === 'customer'" [class.bot]="m.role === 'bot'">
+            <span class="meta">{{ m.role }}</span>
+            <div class="text">{{ m.text }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <input
+          type="text"
+          [ngModel]="replyDraft()"
+          (ngModelChange)="replyDraft.set($event)"
+          (keydown.enter)="sendReply()"
+          placeholder="Reply to customer (handoff)…"
+        />
+        <button (click)="sendReply()" [disabled]="!replyDraft().trim()">Send reply</button>
+      </div>
+    </main>
+
+    <ng-template #pickOne>
+      <main class="thread emptyState">
+        <p>Select a conversation from the left to view message history and reply to the customer.</p>
+        <p class="emptyHint">Use &quot;Needs help&quot; to see only escalated conversations.</p>
+      </main>
+    </ng-template>
+  </div>
+</div>
